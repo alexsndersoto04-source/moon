@@ -1,0 +1,11 @@
+# Datos locales y secretos — NUNCA subir (contienen API keys)
+data/
+config.json
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
