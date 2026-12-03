@@ -79,3 +79,15 @@ test('los celadores tienen rangos de patrulla y detección válidos', () => {
     assert.ok(watcher.y > 150 && watcher.y < 620);
   }
 });
+
+test('coberturas e interruptores no se superponen', () => {
+  for (const level of LEVELS) {
+    for (const c of level.covers || []) {
+      for (const s of level.switches) {
+        const xOverlap = s.x + 22 > c.x && s.x - 22 < c.x + c.w;
+        const yOverlap = s.y > c.y && s.y - 94 < c.y + c.h;
+        assert.ok(!(xOverlap && yOverlap), `${level.id}: cobertura solapa interruptor ${s.id}`);
+      }
+    }
+  }
+});

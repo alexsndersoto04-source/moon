@@ -9,7 +9,7 @@ on:
       - '.github/workflows/nemora-android.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,9 +27,37 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android platform
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Setup Android SDK
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            SDK_ROOT="$HOME/android-sdk"
+            mkdir -p "$SDK_ROOT"
+          fi
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/bin/sdkmanager" \
+            "$SDK_ROOT/tools/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
@@ -41,8 +69,14 @@ jobs:
         run: npm run build:web
       - name: Assemble installable APK
         run: gradle -p android assembleDebug --stacktrace
-      - name: Checksum
-        run: sha256sum android/app/build/outputs/apk/debug/*.apk > android/app/build/outputs/apk/debug/SHA256SUMS.txt
+      - name: Checksum and verify APK
+        shell: bash
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/Nemora-1.0.0-debug.apk"
+          test -s "$APK_PATH"
+          sha256sum "$APK_PATH" > android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          cat android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          ls -lh "$APK_PATH"
       - uses: actions/upload-artifact@v4
         with:
           name: nemora-android-apk
@@ -51,3 +85,21 @@ jobs:
             juegos/nemora/android/app/build/outputs/apk/debug/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Publish Android APK Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="nemora-v1.0.0"
+          APK_PATH="android/app/build/outputs/apk/debug/Nemora-1.0.0-debug.apk"
+          SUM_PATH="android/app/build/outputs/apk/debug/SHA256SUMS.txt"
+          NOTES="NÉMORA: El último umbral (Android APK). Juego cinematográfico completo sin conexión (4 capítulos, 12 recuerdos, 3 finales)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" "$SUM_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" "$SUM_PATH" \
+              --target "${{ github.sha }}" \
+              --title "NÉMORA v1.0.0 (Android APK)" \
+              --notes "$NOTES" \
+              --latest=false
+          fi

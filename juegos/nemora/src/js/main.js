@@ -16,19 +16,32 @@ const screens = ['#title', '#pause-screen', '#chapter-screen', '#settings-screen
 function hideScreens() {
   screens.forEach(id => $(id).classList.add('hidden'));
 }
+function clearTouchUI() {
+  game?.resetInputs();
+  $$('[data-control]').forEach(button => {
+    button.classList.remove('pressed');
+    delete button.dataset.pointer;
+  });
+}
 function setPlayChrome(visible) {
   $('#hud').classList.toggle('hidden', !visible);
   $('#touch').classList.toggle('hidden', !visible);
   document.body.classList.toggle('in-game', visible);
   document.body.classList.toggle('cinematic', visible);
   if (!visible) {
+    clearTouchUI();
     $('#context').classList.add('hidden');
     $('#touch-action').classList.add('context-hidden');
+    $('#subtitle').classList.add('hidden');
+    $('#toast').classList.add('hidden');
+    $('#death').classList.add('hidden');
+    if (game) { game.dialog = null; game.toast = null; }
   }
 }
 
 const ui = {
   enterGame() {
+    clearTouchUI();
     hideScreens();
     setPlayChrome(true);
     $('#death').classList.add('hidden');
@@ -47,14 +60,16 @@ const ui = {
   pause() {
     if (!game || game.state !== 'playing') return;
     game.state = 'paused';
-    game.clearPressed();
-    Object.keys(game.input).forEach(key => { game.input[key] = false; });
+    clearTouchUI();
     $('#pause-screen').classList.remove('hidden');
     $('#touch').classList.add('hidden');
   },
   resume() {
     if (!game || game.state !== 'paused') return;
+    clearTouchUI();
+    game.audio.unlock();
     game.state = 'playing';
+    game.accumulator = 0;
     $('#pause-screen').classList.add('hidden');
     $('#touch').classList.remove('hidden');
     game.lastFrame = performance.now();
@@ -153,7 +168,7 @@ const ui = {
       button.style.backgroundImage = `linear-gradient(180deg, rgba(9,18,22,.20), rgba(5,11,14,.92)), url('assets/runtime/bg-${level.background}.webp')`;
       button.style.backgroundSize = 'cover';
       button.style.backgroundPosition = 'center';
-      button.innerHTML = `<span class="number">${unlocked ? level.number : '⌁'}</span><h3>${unlocked ? level.name : 'Señal bloqueada'}</h3><p>${unlocked ? level.place : 'Completa el capítulo anterior'}</p>`;
+      button.innerHTML = `<span class="number">${unlocked ? level.number : '×'}</span><h3>${unlocked ? level.name : 'Señal bloqueada'}</h3><p>${unlocked ? level.place : 'Completa el capítulo anterior'}</p>`;
       if (unlocked) button.addEventListener('click', async () => { await game.audio.unlock(); game.startLevel(index, true); });
       list.appendChild(button);
     });
@@ -236,12 +251,25 @@ function bindUI() {
   $('#setting-shake').addEventListener('change', event => { game.save.settings.reducedShake = event.target.checked; applySettings(); });
   $('#setting-left').addEventListener('change', event => { game.save.settings.leftHanded = event.target.checked; applySettings(); });
   $('#setting-opacity').addEventListener('input', event => { game.save.settings.touchOpacity = Number(event.target.value); applySettings(); });
-  document.addEventListener('pointerdown', () => game?.audio.unlock(), { once: true });
+  document.addEventListener('pointerdown', () => {
+    if (game?.audio && (!game.audio.ctx || game.audio.ctx.state === 'suspended')) game.audio.unlock();
+  });
   document.addEventListener('contextmenu', event => event.preventDefault());
-  document.addEventListener('visibilitychange', () => { if (document.hidden && game?.state === 'playing') ui.pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && game?.state === 'playing') ui.pause();
+  });
   window.addEventListener('resize', () => game?.resize());
   window.addEventListener('orientationchange', () => setTimeout(() => game?.resize(), 250));
 }
+
+function handleBack() {
+  if (!$('#settings-screen').classList.contains('hidden')) { closeSettings(); return true; }
+  if (!$('#chapter-screen').classList.contains('hidden')) { closeChapters(); return true; }
+  if (game?.state === 'playing') { ui.pause(); return true; }
+  if (game?.state === 'paused') { ui.resume(); return true; }
+  return false;
+}
+window.__nemoraHandleBack = handleBack;
 
 const keyMap = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', KeyC: 'down',
@@ -249,8 +277,7 @@ const keyMap = {
 };
 document.addEventListener('keydown', event => {
   if (event.code === 'Escape') {
-    if (game?.state === 'playing') ui.pause();
-    else if (game?.state === 'paused') ui.resume();
+    handleBack();
     return;
   }
   const control = keyMap[event.code];
@@ -265,8 +292,7 @@ document.addEventListener('keyup', event => {
   game.setInput(control, false);
 });
 window.addEventListener('blur', () => {
-  if (!game) return;
-  Object.keys(game.input).forEach(key => { game.input[key] = false; });
+  clearTouchUI();
 });
 
 function bindTouch() {
@@ -280,11 +306,11 @@ function bindTouch() {
     };
     button.addEventListener('pointerdown', event => {
       event.preventDefault();
-      button.setPointerCapture?.(event.pointerId);
       button.dataset.pointer = String(event.pointerId);
       game?.setInput(control, true);
       button.classList.add('pressed');
       if (game?.save.settings.haptics) navigator.vibrate?.(7);
+      try { button.setPointerCapture?.(event.pointerId); } catch {}
     });
     button.addEventListener('pointerup', release);
     button.addEventListener('pointercancel', release);

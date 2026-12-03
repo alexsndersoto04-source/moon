@@ -21,6 +21,7 @@ export function installRenderer(Game) {
       ctx.save();
       ctx.translate(-this.camera.x + sx, sy);
       this.drawDecor(true);
+      this.drawShadows();
       this.drawEchoes();
       this.drawPlatforms();
       this.drawBridges();
@@ -31,6 +32,7 @@ export function installRenderer(Game) {
       this.drawExit();
       this.drawWatchers();
       this.drawPlayer();
+      this.drawCovers();
       this.drawParticles();
       this.drawPulses();
       this.drawChase();
@@ -199,20 +201,24 @@ export function installRenderer(Game) {
         if (!this.visible(b.x, b.w)) continue;
         const open = b.open || 0;
         if (b.type === 'gate') {
+          const h = b.h * (1 - open);
+          if (h <= 1) continue;
           const y = b.y + b.h * open;
           const gradient = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0);
           gradient.addColorStop(0, '#151d21');
           gradient.addColorStop(0.5, '#556166');
           gradient.addColorStop(1, '#131a1e');
           ctx.fillStyle = gradient;
-          ctx.fillRect(b.x, y, b.w, b.h);
+          ctx.fillRect(b.x, y, b.w, h);
           ctx.fillStyle = 'rgba(174,193,187,.35)';
-          for (let yy = y + 14; yy < y + b.h; yy += 28) ctx.fillRect(b.x + 5, yy, b.w - 10, 3);
-          ctx.fillStyle = open > 0.85 ? '#82d8c7' : '#d09a58';
-          ctx.shadowColor = ctx.fillStyle;
-          ctx.shadowBlur = 12;
-          ctx.fillRect(b.x + b.w / 2 - 2, y + 10, 4, 20);
-          ctx.shadowBlur = 0;
+          for (let yy = y + 14; yy + 3 < y + h; yy += 28) ctx.fillRect(b.x + 5, yy, b.w - 10, 3);
+          if (h > 26) {
+            ctx.fillStyle = open > 0.85 ? '#82d8c7' : '#d09a58';
+            ctx.shadowColor = ctx.fillStyle;
+            ctx.shadowBlur = 12;
+            ctx.fillRect(b.x + b.w / 2 - 2, y + 10, 4, Math.min(20, h - 14));
+            ctx.shadowBlur = 0;
+          }
         } else {
           const width = b.w * open;
           if (width <= 1) continue;
@@ -247,6 +253,73 @@ export function installRenderer(Game) {
         ctx.shadowColor = '#d0a15f'; ctx.shadowBlur = 10;
         ctx.fillRect(x + 10, y + 6, 22, 3);
         ctx.shadowBlur = 0;
+      }
+    },
+
+    drawShadows() {
+      const ctx = this.ctx;
+      for (const s of this.level.shadows || []) {
+        if (!this.visible(s.x, s.w)) continue;
+        const g = ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
+        g.addColorStop(0, 'rgba(2,6,9,0)');
+        g.addColorStop(0.35, 'rgba(2,6,9,.52)');
+        g.addColorStop(1, 'rgba(1,4,7,.82)');
+        ctx.fillStyle = g;
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        const side = ctx.createLinearGradient(s.x, 0, s.x + s.w, 0);
+        side.addColorStop(0, 'rgba(4,9,12,0)');
+        side.addColorStop(0.15, 'rgba(4,9,12,.35)');
+        side.addColorStop(0.85, 'rgba(4,9,12,.35)');
+        side.addColorStop(1, 'rgba(4,9,12,0)');
+        ctx.fillStyle = side;
+        ctx.fillRect(s.x, s.y + 20, s.w, s.h - 20);
+      }
+    },
+
+    drawCovers() {
+      const ctx = this.ctx;
+      const p = this.player;
+      for (const c of this.level.covers || []) {
+        if (!this.visible(c.x, c.w)) continue;
+        const behind = p && p.x + p.w > c.x && p.x < c.x + c.w && p.y + p.h > c.y && p.y < c.y + c.h;
+        ctx.save();
+        ctx.globalAlpha = behind ? 0.56 : 0.94;
+        if (c.type === 'pipes') {
+          const cols = 3;
+          const pipeW = Math.floor((c.w - 16) / cols);
+          for (let i = 0; i < cols; i++) {
+            const px = c.x + 8 + i * pipeW;
+            const g = ctx.createLinearGradient(px, 0, px + pipeW - 6, 0);
+            g.addColorStop(0, '#141c20');
+            g.addColorStop(0.42, '#415055');
+            g.addColorStop(1, '#0e1417');
+            ctx.fillStyle = g;
+            ctx.fillRect(px, c.y, pipeW - 6, c.h);
+            ctx.fillStyle = '#5f7074';
+            ctx.fillRect(px - 2, c.y + 18 + i * 16, pipeW - 2, 7);
+            ctx.fillRect(px - 2, c.y + c.h - 28, pipeW - 2, 7);
+          }
+          ctx.strokeStyle = 'rgba(139,217,202,.22)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(c.x + c.w * 0.5, c.y + c.h * 0.44, 13, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          const g = ctx.createLinearGradient(c.x, 0, c.x + c.w, 0);
+          g.addColorStop(0, '#12191e');
+          g.addColorStop(0.55, '#2b363c');
+          g.addColorStop(1, '#0e1418');
+          ctx.fillStyle = g;
+          ctx.fillRect(c.x, c.y, c.w, c.h);
+          ctx.strokeStyle = 'rgba(145,180,178,.28)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(c.x + 1, c.y + 1, c.w - 2, c.h - 2);
+          ctx.fillStyle = 'rgba(6,11,14,.62)';
+          for (let i = 0; i < 4; i++) ctx.fillRect(c.x + 14, c.y + 18 + i * 11, c.w - 28, 4);
+          ctx.fillStyle = '#7bd3c3';
+          ctx.fillRect(c.x + c.w - 20, c.y + 12, 5, 5);
+        }
+        ctx.restore();
       }
     },
 

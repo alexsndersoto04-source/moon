@@ -5,7 +5,7 @@ export const GAME = {
   version: '1.0.0',
   gravity: 1700,
   playerSpeed: 290,
-  jumpSpeed: 720,
+  jumpSpeed: 745,
 };
 
 const ground = (x, w, y = 620, type = 'concrete') => ({ x, y, w, h: 760 - y, type });
@@ -13,7 +13,7 @@ const platform = (x, y, w, type = 'metal') => ({ x, y, w, h: 28, type, oneWay: t
 const switchAt = (id, x, y, label, extra = {}) => ({ id, x, y, label, mode: 'toggle', ...extra });
 const watcherAt = (x, y, minX, maxX, extra = {}) => ({ x, y, minX, maxX, dir: -1, ...extra });
 const memoryAt = (id, x, y, title, text) => ({ id, x, y, title, text });
-const checkpointAt = (x, y = 560) => ({ x, y });
+const checkpointAt = (x, y = 620) => ({ x, y });
 
 export const LEVELS = [
   {
@@ -30,17 +30,17 @@ export const LEVELS = [
     platforms: [
       ground(0, 1120), ground(1220, 1380), ground(2780, 1120),
       ground(4120, 1280), ground(5520, 1080),
-      platform(560, 500, 210), platform(1450, 492, 220),
-      platform(1770, 408, 180), platform(3050, 486, 240),
-      platform(3430, 390, 220), platform(4450, 490, 200),
-      platform(4780, 405, 210), platform(5740, 480, 220),
+      platform(560, 500, 210), platform(1450, 498, 220),
+      platform(1770, 408, 180), platform(3050, 496, 240),
+      platform(3430, 398, 220), platform(4450, 498, 200),
+      platform(4780, 405, 210), platform(5740, 496, 220),
     ],
     switches: [
-      switchAt('city-gate-power', 1970, 556, 'Núcleo de compuerta', {
+      switchAt('city-gate-power', 1970, 620, 'Núcleo de compuerta', {
         objective: 'La compuerta está abierta. Cruza el sector sin ser detectada.',
         toast: 'La frecuencia responde. La compuerta se está abriendo.',
       }),
-      switchAt('city-bridge', 3740, 556, 'Mando del puente', {
+      switchAt('city-bridge', 3740, 620, 'Mando del puente', {
         objective: 'El puente de mantenimiento se ha desplegado.',
         toast: 'Engranajes ocultos despiertan bajo la lluvia.',
       }),
@@ -58,11 +58,11 @@ export const LEVELS = [
     checkpoints: [checkpointAt(140), checkpointAt(2920), checkpointAt(4700)],
     memories: [
       memoryAt('city-1', 675, 442, 'Una mañana cualquiera', 'Vera grabó esto antes del Apagón: «Si la ciudad vuelve a soñar, no la dejes soñar sola».'),
-      memoryAt('city-2', 3535, 332, 'Turno de noche', 'Los técnicos no desaparecieron. Sus nombres fueron borrados de los turnos, uno por uno.'),
-      memoryAt('city-3', 5850, 422, 'La promesa', 'Iria prometió volver con ayuda. Vera respondió: «Entonces aprenderé a esperar dentro».'),
+      memoryAt('city-2', 3535, 340, 'Turno de noche', 'Los técnicos no desaparecieron. Sus nombres fueron borrados de los turnos, uno por uno.'),
+      memoryAt('city-3', 5850, 438, 'La promesa', 'Iria prometió volver con ayuda. Vera respondió: «Entonces aprenderé a esperar dentro».'),
     ],
     triggers: [
-      { id: 'intro', x: 90, speaker: 'Iria', text: 'La señal de Vera terminó aquí. once años después, su voz vuelve a latir bajo mis pies.', duration: 6 },
+      { id: 'intro', x: 90, speaker: 'Iria', text: 'La señal de Vera terminó aquí. Once años después, su voz vuelve a latir bajo mis pies.', duration: 6 },
       { id: 'gate-hint', x: 1730, speaker: 'Iria', text: 'Esa cerradura vibra. Puedo excitarla con el diapasón.', duration: 4 },
       { id: 'watcher', x: 2260, speaker: 'Iria', text: 'Un celador. Su lente no atraviesa las sombras ni los armarios.', duration: 5 },
       { id: 'end', x: 6100, speaker: 'Vera · señal', text: 'No busques mi cuerpo, Iria. Busca la partitura.', duration: 5 },
@@ -90,22 +90,22 @@ export const LEVELS = [
       ground(0, 900, 620, 'stone'), ground(1040, 1010, 620, 'stone'),
       ground(2350, 1050, 620, 'stone'), ground(3800, 1200, 620, 'stone'),
       ground(5150, 1850, 620, 'stone'),
-      platform(430, 490, 190, 'stone'), platform(1210, 480, 210),
-      platform(1570, 390, 180), platform(2510, 480, 220),
-      platform(2860, 382, 210), platform(3460, 490, 150),
-      platform(3610, 390, 150), platform(4030, 474, 200),
-      platform(4350, 374, 190), platform(5350, 480, 200),
-      platform(5660, 388, 220), platform(6200, 480, 180),
+      platform(430, 498, 190, 'stone'), platform(1210, 496, 210),
+      platform(1570, 400, 180), platform(2510, 496, 220),
+      platform(2860, 398, 210), platform(3460, 498, 150),
+      platform(3610, 400, 150), platform(4030, 496, 200),
+      platform(4350, 396, 190), platform(5350, 496, 200),
+      platform(5660, 398, 220), platform(6200, 496, 180),
     ],
     switches: [
-      switchAt('cistern-timed', 1810, 556, 'Válvula de presión', {
+      switchAt('cistern-timed', 1810, 620, 'Válvula de presión', {
         mode: 'timed', duration: 13, objective: 'La pasarela resistirá unos segundos. ¡Cruza!',
         toast: 'Presión liberada. La pasarela no permanecerá abierta mucho tiempo.',
       }),
-      switchAt('cistern-a', 4140, 410, 'Válvula de memoria A', {
+      switchAt('cistern-a', 4140, 496, 'Válvula de memoria A', {
         objective: 'Una válvula canta. Falta su voz gemela.', toast: 'El agua repite un nombre: Vera.',
       }),
-      switchAt('cistern-b', 4690, 556, 'Válvula de memoria B', {
+      switchAt('cistern-b', 4690, 620, 'Válvula de memoria B', {
         objective: 'Las dos voces abren el conducto inferior.', toast: 'Las voces se reconocen. El conducto está abierto.',
       }),
     ],
@@ -120,9 +120,9 @@ export const LEVELS = [
     ],
     covers: [
       { x: 1300, y: 500, w: 100, h: 120, type: 'cabinet' },
-      { x: 1720, y: 490, w: 110, h: 130, type: 'pipes' },
+      { x: 1600, y: 490, w: 110, h: 130, type: 'pipes' },
       { x: 2670, y: 490, w: 110, h: 130, type: 'cabinet' },
-      { x: 5480, y: 485, w: 120, h: 135, type: 'pipes'},
+      { x: 5480, y: 485, w: 120, h: 135, type: 'pipes' },
     ],
     shadows: [
       { x: 1240, y: 490, w: 260, h: 130 }, { x: 2580, y: 470, w: 300, h: 150 },
@@ -130,9 +130,9 @@ export const LEVELS = [
     ],
     checkpoints: [checkpointAt(130), checkpointAt(2440), checkpointAt(5230)],
     memories: [
-      memoryAt('cistern-1', 1650, 330, 'El censo sumergido', 'Cada gota devuelve una voz. El archivo no guarda documentos: guarda recuerdos.'),
-      memoryAt('cistern-2', 3010, 322, 'La primerapartitura', 'Vera descubrió que una emoción compartida podía sincronizar a miles de durmientes.'),
-      memoryAt('cistern-3', 5850, 328, 'Lo que Iria olvidó', 'Vera no fue tomada por la Máquina. Entró para sacar a Iria de ella.'),
+      memoryAt('cistern-1', 1650, 342, 'El censo sumergido', 'Cada gota devuelve una voz. El archivo no guarda documentos: guarda recuerdos.'),
+      memoryAt('cistern-2', 3010, 340, 'La primera partitura', 'Vera descubrió que una emoción compartida podía sincronizar a miles de durmientes.'),
+      memoryAt('cistern-3', 5850, 340, 'Lo que Iria olvidó', 'Vera no fue tomada por la Máquina. Entró para sacar a Iria de ella.'),
     ],
     triggers: [
       { id: 'intro', x: 100, speaker: 'Iria', text: 'El aire sabe a cobre. Estas tuberías no transportan agua: transportan voces.', duration: 5 },
@@ -163,23 +163,23 @@ export const LEVELS = [
       ground(0, 1250, 620, 'ceramic'), ground(1370, 1000, 620, 'ceramic'),
       ground(2520, 920, 620, 'ceramic'), ground(3650, 1100, 620, 'ceramic'),
       ground(4970, 2330, 620, 'ceramic'),
-      platform(430, 490, 180, 'ceramic'), platform(720, 390, 190, 'ceramic'),
-      platform(1480, 486, 190, 'ceramic'), platform(1800, 390, 180, 'ceramic'),
-      platform(2110, 490, 170, 'ceramic'), platform(2670, 470, 180, 'ceramic'),
-      platform(2960, 370, 200, 'ceramic'), platform(3760, 490, 170, 'ceramic'),
-      platform(4030, 386, 180, 'ceramic'), platform(4470, 486, 160, 'ceramic'),
-      platform(5160, 470, 190, 'ceramic'), platform(5460, 366, 200, 'ceramic'),
-      platform(5970, 468, 180, 'ceramic'), platform(6250, 374, 200, 'ceramic'),
+      platform(430, 498, 180, 'ceramic'), platform(720, 398, 190, 'ceramic'),
+      platform(1480, 496, 190, 'ceramic'), platform(1800, 398, 180, 'ceramic'),
+      platform(2110, 498, 170, 'ceramic'), platform(2670, 496, 180, 'ceramic'),
+      platform(2960, 396, 200, 'ceramic'), platform(3760, 496, 170, 'ceramic'),
+      platform(4030, 396, 180, 'ceramic'), platform(4470, 496, 160, 'ceramic'),
+      platform(5160, 496, 190, 'ceramic'), platform(5460, 394, 200, 'ceramic'),
+      platform(5970, 496, 180, 'ceramic'), platform(6250, 396, 200, 'ceramic'),
     ],
     switches: [
-      switchAt('choir-1', 1050, 556, 'Tono I', { sequence: 'choir-entry', order: 1 }),
-      switchAt('choir-2', 1530, 422, 'Tono II', { sequence: 'choir-entry', order: 2 }),
-      switchAt('choir-3', 2150, 556, 'Tono III', { sequence: 'choir-entry', order: 3 }),
-      switchAt('choir-a', 3850, 426, 'Pulso izquierdo', {
+      switchAt('choir-1', 1050, 620, 'Tono I', { sequence: 'choir-entry', order: 1 }),
+      switchAt('choir-2', 1530, 496, 'Tono II', { sequence: 'choir-entry', order: 2 }),
+      switchAt('choir-3', 2150, 620, 'Tono III', { sequence: 'choir-entry', order: 3 }),
+      switchAt('choir-a', 3850, 496, 'Pulso izquierdo', {
         mode: 'timed', duration: 16, sequence: 'choir-heart', pair: 'choir-b',
         toast: 'El hemisferio izquierdo despierta.',
       }),
-      switchAt('choir-b', 4520, 422, 'Pulso derecho', {
+      switchAt('choir-b', 4520, 496, 'Pulso derecho', {
         mode: 'timed', duration: 16, sequence: 'choir-heart', pair: 'choir-a',
         toast: 'El hemisferio derecho responde.',
       }),
@@ -212,9 +212,9 @@ export const LEVELS = [
     shadows: [{ x: 2600, y: 460, w: 350, h: 160 }, { x: 5100, y: 450, w: 380, h: 170 }],
     checkpoints: [checkpointAt(130), checkpointAt(2580), checkpointAt(5030)],
     memories: [
-      memoryAt('choir-1m', 820, 330, 'La partitura', 'Tres tonos abren la carne de la Máquina. La secuencia estaba escondida en una nana.'),
-      memoryAt('choir-2m', 3150, 310, 'El propósito', 'El Coro no controla por crueldad. Predice el dolor y lo evita quitando la elección.'),
-      memoryAt('choir-3m', 6360, 314, 'La voz de Vera', 'Vera sostiene la disonancia para que el Coro no pueda cerrar la puerta tras Iria.'),
+      memoryAt('choir-1m', 820, 340, 'La partitura', 'Tres tonos abren la carne de la Máquina. La secuencia estaba escondida en una nana.'),
+      memoryAt('choir-2m', 3150, 338, 'El propósito', 'El Coro no controla por crueldad. Predice el dolor y lo evita quitando la elección.'),
+      memoryAt('choir-3m', 6360, 338, 'La voz de Vera', 'Vera sostiene la disonancia para que el Coro no pueda cerrar la puerta tras Iria.'),
     ],
     triggers: [
       { id: 'intro', x: 100, speaker: 'Iria', text: 'La nana de Vera. Tres tonos: el último, el primero y el del medio.', duration: 5 },
@@ -247,13 +247,13 @@ export const LEVELS = [
       ground(0, 980, 620, 'rust'), ground(1120, 780, 620, 'rust'),
       ground(2050, 720, 620, 'rust'), ground(2940, 650, 620, 'rust'),
       ground(3780, 830, 620, 'rust'), ground(4820, 1580, 620, 'rust'),
-      platform(480, 490, 180, 'rust'), platform(820, 386, 170, 'rust'),
-      platform(1220, 492, 190, 'rust'), platform(1550, 388, 180, 'rust'),
-      platform(2150, 480, 170, 'rust'), platform(2460, 370, 170, 'rust'),
-      platform(3040, 480, 170, 'rust'), platform(3350, 360, 170, 'rust'),
-      platform(3890, 478, 170, 'rust'), platform(4160, 360, 170, 'rust'),
-      platform(4500, 250, 170, 'rust'), platform(4950, 470, 170, 'rust'),
-      platform(5210, 356, 170, 'rust'), platform(5510, 270, 260, 'rust'),
+      platform(480, 498, 180, 'rust'), platform(820, 396, 170, 'rust'),
+      platform(1220, 498, 190, 'rust'), platform(1550, 396, 180, 'rust'),
+      platform(2150, 496, 170, 'rust'), platform(2460, 392, 170, 'rust'),
+      platform(3040, 496, 170, 'rust'), platform(3350, 392, 170, 'rust'),
+      platform(3890, 496, 170, 'rust'), platform(4160, 392, 170, 'rust'),
+      platform(4470, 290, 190, 'rust'), platform(4950, 496, 170, 'rust'),
+      platform(5210, 392, 170, 'rust'), platform(5510, 286, 390, 'rust'),
     ],
     movers: [
       { id: 'lift-a', x: 1900, y: 530, w: 150, h: 24, axis: 'x', range: 0, speed: 0, phase: 0 },
@@ -262,7 +262,7 @@ export const LEVELS = [
       { id: 'lift-d', x: 4610, y: 450, w: 210, h: 24, axis: 'y', range: 190, speed: 0.9, phase: 4 },
     ],
     switches: [
-      switchAt('dawn-release', 4380, 296, 'Seguro del núcleo', {
+      switchAt('dawn-release', 4255, 392, 'Seguro del núcleo', {
         once: true, objective: 'El núcleo está expuesto. Llega hasta Vera.',
         toast: 'El pozo se pliega. No mires abajo.',
       }),
@@ -273,19 +273,19 @@ export const LEVELS = [
     shadows: [{ x: 1320, y: 480, w: 280, h: 140 }, { x: 3900, y: 450, w: 300, h: 170 }],
     checkpoints: [checkpointAt(130), checkpointAt(2130), checkpointAt(3850), checkpointAt(4900)],
     memories: [
-      memoryAt('dawn-1', 900, 326, 'El precio del orden', 'Sin el Coro, los trenes se detendrán y las compuertas olvidarán sus turnos. La libertad no será cómoda.'),
-      memoryAt('dawn-2', 2550, 310, 'La otra versión', 'Vera vio un futuro donde Iria gobernaba la Máquina con bondad. También vio cuánto duraba esa bondad.'),
-      memoryAt('dawn-3', 5300, 296, 'La tercera vía', 'Una partitura puede gobernar o acompañar. Todo depende de si deja responder a las voces.'),
+      memoryAt('dawn-1', 900, 338, 'El precio del orden', 'Sin el Coro, los trenes se detendrán y las compuertas olvidarán sus turnos. La libertad no será cómoda.'),
+      memoryAt('dawn-2', 2550, 334, 'La otra versión', 'Vera vio un futuro donde Iria gobernaba la Máquina con bondad. También vio cuánto duraba esa bondad.'),
+      memoryAt('dawn-3', 5300, 334, 'La tercera vía', 'Una partitura puede gobernar o acompañar. Todo depende de si deja responder a las voces.'),
     ],
     triggers: [
       { id: 'intro', x: 100, speaker: 'Iria', text: 'El núcleo está sobre la tormenta. Vera, si puedes oírme, voy a sacarte.', duration: 5 },
       { id: 'release', x: 4210, speaker: 'Vera · señal', text: 'Cuando sueltes el seguro, el pozo perderá su forma. No te detengas.', duration: 5 },
       { id: 'choice', x: 5480, speaker: 'Vera · señal', text: 'No vine a destruirla, Iria. Vine a enseñarle a escuchar.', duration: 5 },
     ],
-    exit: { x: 5740, y: 100, w: 150, h: 150, label: 'Hablar con el núcleo', core: true },
+    exit: { x: 5740, y: 136, w: 150, h: 150, label: 'Hablar con el núcleo', core: true },
     decor: [
       { type: 'sign', x: 500, y: 450, text: 'VENTILACIÓN ↑' },
-      { type: 'glyph', x: 4460, y: 205, text: '∿' },
+      { type: 'glyph', x: 4255, y: 265, text: '∿' },
       { type: 'sign', x: 5480, y: 430, text: 'NÚCLEO' },
     ],
   },

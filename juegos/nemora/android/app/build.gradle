@@ -25,8 +25,8 @@ android {
         }
     }
 
-    aaptOptions {
-        noCompress 'webp', 'png', 'json'
+    androidResources {
+        noCompress += ['webp', 'png', 'json']
     }
 
     lint {
@@ -42,13 +42,13 @@ android {
 }
 
 tasks.register('buildWeb', Exec) {
-    workingDir '..'
+    workingDir '../..'
     commandLine 'node', 'tools/build-web.js'
 }
 
 tasks.register('syncWebAssets', Copy) {
     dependsOn 'buildWeb'
-    from '../dist'
+    from '../../dist'
     into 'src/main/assets'
 }
 

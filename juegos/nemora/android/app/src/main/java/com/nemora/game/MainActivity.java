@@ -11,9 +11,12 @@ import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private OnBackInvokedCallback backCallback;
 
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
@@ -45,11 +48,34 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         hideSystemUi();
 
+        if (Build.VERSION.SDK_INT >= 33) {
+            backCallback = this::handleBackNavigation;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                backCallback
+            );
+        }
+
         if (savedInstanceState == null) {
             webView.loadUrl("file:///android_asset/index.html");
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    private void handleBackNavigation() {
+        if (webView == null) {
+            finish();
+            return;
+        }
+        webView.evaluateJavascript(
+            "(function(){return window.__nemoraHandleBack ? window.__nemoraHandleBack() : false;})()",
+            result -> {
+                if ("false".equals(result)) {
+                    finish();
+                }
+            }
+        );
     }
 
     private void hideSystemUi() {
@@ -85,11 +111,9 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        webView.evaluateJavascript(
-            "document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true}))",
-            null
-        );
+        handleBackNavigation();
     }
 
     @Override
@@ -107,6 +131,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+            backCallback = null;
+        }
         if (webView != null) {
             webView.loadUrl("about:blank");
             webView.stopLoading();

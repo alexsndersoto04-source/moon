@@ -106,6 +106,11 @@ export class Game {
     for (const key of ['jump', 'interact', 'pulse']) this.input[`${key}Pressed`] = false;
   }
 
+  resetInputs() {
+    this.clearPressed();
+    for (const key of Object.keys(this.input)) this.input[key] = false;
+  }
+
   async startLevel(index, useCheckpoint = true) {
     await this.audio.unlock();
     this.audio.play('ui');
@@ -120,7 +125,7 @@ export class Game {
     }));
     const cpIndex = useCheckpoint ? (this.save.checkpoints[this.level.id] || 0) : 0;
     const cp = this.level.checkpoints[clamp(cpIndex, 0, this.level.checkpoints.length - 1)];
-    this.spawn = { x: cp?.x ?? this.level.spawn.x, y: (cp?.y ?? this.level.spawn.y + 112) - 112 };
+    this.spawn = { x: cp?.x ?? this.level.spawn.x, y: (cp?.y ?? 620) - 112 };
     this.player = this.makePlayer(this.spawn.x, this.spawn.y);
     this.camera = { x: clamp(this.player.x - this.view.w * 0.35, 0, Math.max(0, this.level.width - this.view.w)), y: 0, shake: 0 };
     this.pulses = [];
@@ -130,6 +135,10 @@ export class Game {
     this.levelDeaths = 0;
     this.reveal = 0;
     this.chase = null;
+    this.lastContextKey = '';
+    this.accumulator = 0;
+    this.lastFrame = performance.now();
+    this.resetInputs();
     this.triggered = new Set();
     this.collectedThisRun = new Set();
     this.fade = 1;
@@ -170,7 +179,7 @@ export class Game {
     this.camera.x = clamp(this.player.x - this.view.w * 0.35, 0, Math.max(0, this.level.width - this.view.w));
     this.level.watchers?.forEach(w => { w.alert = 0; w.stun = Math.max(w.stun, 1.2); w.lastSeen = false; });
     this.chase = this.level.id === 'dawn' && (this.save.checkpoints[this.level.id] || 0) >= 3
-      ? { x: Math.max(0, this.spawn.x - 900), speed: 205 } : null;
+      ? { x: Math.max(0, this.spawn.x - 1050), speed: 175 } : null;
     this.fade = 1;
     this.ui.clearSubtitle();
   }
@@ -247,7 +256,10 @@ export class Game {
     this.audio.update();
 
     this.hudClock -= dt;
-    if (this.hudClock <= 0) {
+    const ctxNow = this.getContext();
+    const ctxKey = ctxNow ? `${ctxNow.type}:${ctxNow.detail}:${ctxNow.label}` : '';
+    if (this.hudClock <= 0 || ctxKey !== this.lastContextKey) {
+      this.lastContextKey = ctxKey;
       this.updateHUD();
       this.hudClock = 0.1;
     }
@@ -341,7 +353,7 @@ export class Game {
       for (const s of this.collisionPlatforms()) {
         if (!overlap(p, s)) continue;
         if (s.oneWay) {
-          if (previousBottom > s.y + 9 || p.dropTimer > 0) continue;
+          if (previousBottom > s.y + 12 + Math.max(0, -(s.dy || 0)) || p.dropTimer > 0) continue;
         }
         p.y = s.y - p.h;
         p.vy = 0;
@@ -371,7 +383,10 @@ export class Game {
       }
     } else p.stepClock = 35;
 
-    p.hidden = (this.level.shadows || []).some(s => overlap(p, s)) && p.crouch;
+    p.hidden = p.crouch && (
+      (this.level.shadows || []).some(s => overlap(p, s))
+      || (this.level.covers || []).some(c => overlap(p, c))
+    );
     if (this.input.pulsePressed) this.resonancePulse();
     if (p.y > 790) this.die('El agua negra devuelve la señal, pero no a Iria.');
   }
@@ -385,14 +400,12 @@ export class Game {
     if (!this.level) return [];
     const result = this.level.platforms.filter(p => !p.oneWay).map(p => ({ ...p }));
     for (const b of this.level.bridges || []) {
-      if ((b.open || 0) < 0.86) continue;
-      if (b.type === 'bridge') result.push({ x: b.x, y: b.y, w: b.w * Math.min(1, b.open), h: b.h });
-      else result.push({ x: b.x, y: b.y + b.h * b.open, w: b.w, h: b.h * (1 - b.open) });
+      const open = b.open || 0;
+      if (b.type === 'gate') {
+        const remaining = b.h * (1 - open);
+        if (remaining > 6) result.push({ x: b.x, y: b.y + b.h * open, w: b.w, h: remaining });
+      }
     }
-    for (const m of this.level.movers || []) {
-      result.push({ x: m.cx ?? m.x, y: m.cy ?? m.y, w: m.w, h: m.h, moverId: m.id });
-    }
-    for (const c of this.level.covers || []) result.push({ ...c });
     return result;
   }
 
@@ -403,7 +416,7 @@ export class Game {
       if (b.type === 'bridge') result.push({ x: b.x, y: b.y, w: b.w * Math.min(1, b.open), h: b.h, oneWay: true });
     }
     for (const m of this.level.movers || []) {
-      result.push({ x: m.cx ?? m.x, y: m.cy ?? m.y, w: m.w, h: m.h, oneWay: true, moverId: m.id });
+      result.push({ x: m.cx ?? m.x, y: m.cy ?? m.y, w: m.w, h: m.h, oneWay: true, moverId: m.id, dy: m.dy || 0 });
     }
     if (this.reveal > 0) for (const e of this.level.echoes || []) result.push({ ...e, oneWay: true, echo: true });
     return result;
@@ -495,7 +508,7 @@ export class Game {
     this.audio.play('switch');
     this.burst(s.x, s.y - 40, '#8de4d2', 12);
     if (s.id === 'dawn-release' && !this.chase) {
-      this.chase = { x: Math.max(0, this.player.x - 950), speed: 210 };
+      this.chase = { x: Math.max(0, this.player.x - 1100), speed: 175 };
       this.camera.shake = this.save.settings.reducedShake ? 0 : 12;
     }
   }
@@ -628,8 +641,12 @@ export class Game {
 
   updateChase(dt) {
     if (!this.chase) return;
-    this.chase.x += this.chase.speed * dt;
-    this.chase.speed = Math.min(285, this.chase.speed + dt * 2.2);
+    const atCoreThreshold = this.player.x >= 5540 && this.player.y <= 300;
+    if (!atCoreThreshold || this.chase.x < 5440) {
+      this.chase.x += this.chase.speed * dt;
+      this.chase.speed = Math.min(245, this.chase.speed + dt * 1.6);
+      if (atCoreThreshold) this.chase.x = Math.min(this.chase.x, 5440);
+    }
     if (this.player.x + this.player.w < this.chase.x) this.die('El pozo se cerró detrás de Iria. La resonancia se perdió entre los escombros.');
     if (Math.random() < dt * 20) {
       this.particles.push({
