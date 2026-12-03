@@ -21,6 +21,9 @@ motor/
 
 ## Uso rápido
 
+¿Estás en **Termux/Android**? Ve directo a
+[Instalar en Termux](#instalar-en-termux-android) (instalador de un comando).
+
 ```bash
 cd motor
 
@@ -66,25 +69,71 @@ En **Configuración → Supabase**: crea la tabla `motor_knowledge` con el SQL
 que muestra la pantalla, pega tu URL y anon key, y pulsa *Sincronizar*.
 Los problemas se empujan con upsert por `fingerprint`.
 
-## Termux (Android)
+## Instalar en Termux (Android)
 
-Todo funciona con el Python estándar de Termux, sin paquetes extra:
+MOTOR es 100 % stdlib: solo necesita el Python de Termux (3.10+), sin
+paquetes externos. Elige una de las tres formas:
+
+### Opción 1 — Instalador de un comando (recomendada)
+
+Pega esto en Termux y listo: descarga el release `v1.0.0`, instala Python si
+falta y deja el comando `motor` disponible **desde cualquier carpeta**:
 
 ```bash
-pkg update
-pkg install python git
-git clone <repo> && cd moon/motor
+curl -fsSL https://raw.githubusercontent.com/alexsndersoto04-source/moon/v1.0.0/motor/install-termux.sh | bash
+```
 
-# La UI en el navegador del dispositivo:
-python3 motor.py ui --port 8080
-# → http://localhost:8080
+Opciones del instalador: `--port N` (crea además `motor-ui` con ese puerto),
+`--dest DIR` (dónde instalar; por defecto `$HOME/.motor`), `--no-verify`.
 
-# Si quieres acceso desde la red local:
-python3 motor.py ui --port 8080        # ya escucha en 0.0.0.0
+### Opción 2 — Paquete descargable (sin git ni curl pipe)
 
-# Expediciones largas en background (la pantalla se puede apagar):
+Descarga en el navegador del teléfono (o con `curl`) el paquete del release:
+
+```bash
+# tar.gz (Termux trae tar incluido)
+curl -LO https://github.com/alexsndersoto04-source/moon/releases/download/v1.0.0/motor-v1.0.0.tar.gz
+tar xzf motor-v1.0.0.tar.gz
+cd motor && bash install-termux.sh
+
+# o el .zip desde el navegador: pkg install unzip && unzip motor-v1.0.0.zip
+```
+
+### Opción 3 — Clonar el repositorio
+
+```bash
+pkg install -y git python
+git clone -b arena/08809ea7-moon https://github.com/alexsndersoto04-source/moon.git
+cd moon/motor && bash install-termux.sh
+```
+
+Al estar dentro de un clon git, el instalador enlaza el comando `motor`
+directamente a la copia: `git pull` + volver a ejecutar el instalador
+(actualiza sin tocar tu `data/`).
+
+### Uso diario (ya con el comando `motor` instalado)
+
+```bash
+motor solve "x^2 - 5x + 6 = 0"      # resolver
+motor solve "1, 2, 4, 8, 16, ..."   # secuencias
+motor explore 10 --solve            # explorar problemas nuevos
+motor expedition 100                # campaña de aprendizaje
+motor stats                         # base de conocimiento
+motor ui                            # interfaz web → http://localhost:8080
+```
+
+Para abrir la UI en el navegador del teléfono:
+
+```bash
+motor ui &                          # o: motor ui --port 8080 &
+termux-open-url http://localhost:8080    # opcional: pkg install termux-api
+```
+
+Expediciones largas en background (la pantalla se puede apagar):
+
+```bash
 termux-wake-lock
-python3 motor.py expedition 500 &
+motor expedition 500 &
 ```
 
 Notas:
