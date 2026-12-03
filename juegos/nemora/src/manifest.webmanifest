@@ -1,0 +1,17 @@
+{
+  "name": "NÉMORA: El último umbral",
+  "short_name": "NÉMORA",
+  "description": "Aventura cinematográfica original de puzles, sigilo y resonancia.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050b0f",
+  "theme_color": "#071015",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "assets/runtime/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/runtime/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

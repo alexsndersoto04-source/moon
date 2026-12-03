@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#071015">
+  <meta name="description" content="NÉMORA: El último umbral. Una aventura cinematográfica original de puzles, sigilo y resonancia.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/runtime/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/runtime/icon-192.png">
+  <link rel="stylesheet" href="styles/game.css">
+  <title>NÉMORA · El último umbral</title>
+</head>
+<body>
+  <main id="app">
+    <canvas id="game" aria-label="Área de juego de NÉMORA"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="letterbox top"></div><div class="letterbox bottom"></div>
+
+    <div id="loading" class="screen loading">
+      <div class="loading-mark">N</div>
+      <p>SINTONIZANDO LA SEÑAL</p>
+      <div class="load-track"><span id="load-bar"></span></div>
+    </div>
+
+    <section id="title" class="screen title-screen hidden">
+      <div class="title-shade"></div>
+      <img class="hero-art" src="assets/runtime/iria-portrait.webp" alt="Iria, protagonista de NÉMORA">
+      <div class="title-content">
+        <p class="eyebrow">UNA AVENTURA ORIGINAL DE CIENCIA FICCIÓN</p>
+        <h1>NÉMORA</h1>
+        <p class="subtitle">EL ÚLTIMO UMBRAL</p>
+        <div class="title-rule"></div>
+        <p class="premise">La ciudad dejó de soñar.<br>La Máquina empezó a hacerlo por ella.</p>
+        <nav class="menu" aria-label="Menú principal">
+          <button id="continue" class="menu-button primary hidden" type="button">Continuar <span>→</span></button>
+          <button id="new-game" class="menu-button" type="button">Nueva partida <span>＋</span></button>
+          <button id="chapters" class="menu-button" type="button">Capítulos <span>IV</span></button>
+          <button id="settings" class="menu-button" type="button">Ajustes <span>⌁</span></button>
+        </nav>
+        <p class="headphones">AURICULARES RECOMENDADOS · SIN CONEXIÓN</p>
+      </div>
+      <footer class="title-footer"><span>NÉMORA © 2026</span><span>Una historia de elección y memoria</span></footer>
+    </section>
+
+    <section id="hud" class="hidden" aria-label="Información de juego">
+      <div class="hud-top">
+        <div class="chapter-id"><span id="hud-chapter">I · LA CIUDAD DORMIDA</span><small id="hud-place">SECTOR RESIDENCIAL</small></div>
+        <div class="hud-actions"><span id="hud-memories">◇ 0/3</span><button id="pause" class="icon-button" type="button" aria-label="Pausar">Ⅱ</button></div>
+      </div>
+      <div class="objective"><span>SEÑAL ACTUAL</span><p id="hud-objective"></p></div>
+      <div id="alert-meter" class="alert-meter"><span>CELADOR</span><div><i></i></div></div>
+      <div id="chase-meter" class="chase-meter hidden">DISTANCIA AL COLAPSO <b></b></div>
+      <div class="resonance-meter" id="resonance-meter"><span>∿</span></div>
+      <div id="hidden-indicator" class="hidden-indicator hidden">OCULTA · LA LENTE NO PUEDE VERTE</div>
+    </section>
+
+    <div id="subtitle" class="subtitle hidden" role="status"><b id="speaker"></b><p id="subtitle-text"></p></div>
+    <div id="toast" class="toast hidden" role="status"></div>
+    <div id="context" class="context hidden"><kbd id="context-key">E</kbd><span><small id="context-detail"></small><b id="context-label"></b></span></div>
+    <div id="death" class="death-card hidden"><span>SEÑAL INTERRUMPIDA</span><p id="death-reason"></p></div>
+
+    <div id="touch" class="touch-controls hidden" aria-label="Controles táctiles">
+      <div class="touch-left">
+        <button data-control="left" aria-label="Mover a la izquierda">◀</button>
+        <button data-control="right" aria-label="Mover a la derecha">▶</button>
+        <button data-control="down" class="crouch" aria-label="Agacharse">▼</button>
+      </div>
+      <div class="touch-right">
+        <button data-control="interact" id="touch-action" class="action context-hidden" aria-label="Interactuar">USAR</button>
+        <button data-control="pulse" class="pulse" aria-label="Pulso de resonancia">∿</button>
+        <button data-control="jump" class="jump" aria-label="Saltar">SALTO</button>
+      </div>
+    </div>
+
+    <section id="pause-screen" class="screen modal-screen hidden">
+      <div class="panel compact">
+        <p class="eyebrow">SEÑAL EN ESPERA</p><h2>Pausa</h2>
+        <button id="resume" class="wide-button primary" type="button">Volver a Némora</button>
+        <button id="restart" class="wide-button" type="button">Reiniciar desde el último punto</button>
+        <button id="pause-settings" class="wide-button" type="button">Ajustes</button>
+        <button id="quit-title" class="wide-button quiet" type="button">Salir al menú principal</button>
+      </div>
+    </section>
+
+    <section id="chapter-screen" class="screen modal-screen hidden">
+      <div class="panel chapters-panel">
+        <header><div><p class="eyebrow">ARCHIVO DE LA CAMPAÑA</p><h2>Capítulos</h2></div><button class="round-close" data-close="chapters" aria-label="Cerrar">×</button></header>
+        <div id="chapter-list" class="chapter-list"></div>
+        <footer><span id="archive-memories">0 / 12 recuerdos</span><span id="archive-endings">0 / 3 finales</span></footer>
+      </div>
+    </section>
+
+    <section id="settings-screen" class="screen modal-screen hidden">
+      <div class="panel compact settings-panel">
+        <header><div><p class="eyebrow">CONFIGURACIÓN</p><h2>Ajustes</h2></div><button class="round-close" data-close="settings" aria-label="Cerrar">×</button></header>
+        <label class="setting-row"><span><b>Sonido</b><small>Paisaje sonoro y efectos</small></span><input id="setting-sound" type="checkbox"></label>
+        <label class="setting-row"><span><b>Vibración</b><small>Respuesta háptica en móvil</small></span><input id="setting-haptics" type="checkbox"></label>
+        <label class="setting-row"><span><b>Reducir sacudidas</b><small>Cámara más estable</small></span><input id="setting-shake" type="checkbox"></label>
+        <label class="setting-row"><span><b>Controles invertidos</b><small>Para jugar con la mano izquierda dominante</small></span><input id="setting-left" type="checkbox"></label>
+        <label class="setting-row range"><span><b>Opacidad táctil</b><small>Intensidad de los controles</small></span><input id="setting-opacity" type="range" min="0.45" max="1" step="0.05"></label>
+        <p class="controls-help">TECLADO · A/D o ←/→ mover · ESPACIO saltar · E interactuar · Q resonancia · C agacharse · ESC pausa</p>
+      </div>
+    </section>
+
+    <section id="chapter-complete" class="screen modal-screen hidden">
+      <div class="panel complete-panel">
+        <p class="eyebrow">CAPÍTULO COMPLETADO</p><h2 id="complete-title"></h2><p id="complete-place" class="muted"></p>
+        <div class="stats"><div><b id="stat-time">00:00</b><span>TIEMPO</span></div><div><b id="stat-deaths">0</b><span>SEÑALES PERDIDAS</span></div><div><b id="stat-memories">0/3</b><span>RECUERDOS</span></div></div>
+        <button id="next-chapter" class="wide-button primary" type="button">Continuar la señal →</button>
+        <button id="complete-title-button" class="wide-button quiet" type="button">Volver al archivo</button>
+      </div>
+    </section>
+
+    <section id="choice-screen" class="screen modal-screen hidden">
+      <div class="panel choice-panel">
+        <p class="eyebrow">EL NÚCLEO ESCUCHA</p><h2>¿Qué significa despertar?</h2>
+        <p class="choice-intro">Vera no te pide que decidas por ella. Aun así, tus manos sostienen la última frecuencia.</p>
+        <div id="choice-list" class="choice-list"></div>
+      </div>
+    </section>
+
+    <section id="ending-screen" class="screen ending-screen hidden">
+      <div class="ending-content"><p id="ending-kicker" class="eyebrow"></p><h2 id="ending-title"></h2><div class="title-rule"></div><p id="ending-text"></p><p class="ending-thanks">Gracias por jugar NÉMORA</p>
+        <button id="ending-chapters" class="wide-button primary" type="button">Volver al archivo</button>
+        <button id="ending-title-button" class="wide-button quiet" type="button">Menú principal</button>
+      </div>
+    </section>
+
+    <div id="rotate" class="rotate"><div class="rotate-device">↻</div><b>Gira tu dispositivo</b><span>NÉMORA se juega en horizontal</span></div>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

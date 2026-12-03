@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.nemora.game'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.nemora.game'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    aaptOptions {
+        noCompress 'webp', 'png', 'json'
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "Nemora-${variant.versionName}.apk"
+        }
+    }
+}
+
+tasks.register('buildWeb', Exec) {
+    workingDir '..'
+    commandLine 'node', 'tools/build-web.js'
+}
+
+tasks.register('syncWebAssets', Copy) {
+    dependsOn 'buildWeb'
+    from '../dist'
+    into 'src/main/assets'
+}
+
+preBuild.dependsOn syncWebAssets

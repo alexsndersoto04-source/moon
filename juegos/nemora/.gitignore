@@ -1,0 +1,8 @@
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/*
+!android/app/src/main/assets/.gitkeep
+*.apk
+*.aab

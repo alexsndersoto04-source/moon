@@ -1,0 +1,20 @@
+{
+  "name": "nemora-el-ultimo-umbral",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NÉMORA: aventura cinematográfica original para móvil y web. Proyecto independiente.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build:web": "node tools/build-web.js",
+    "test": "node --test test/*.test.js",
+    "check": "for f in src/js/*.js tools/*.js server.js test/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10"
+  }
+}
