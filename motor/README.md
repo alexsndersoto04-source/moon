@@ -86,17 +86,21 @@ curl -fsSL https://raw.githubusercontent.com/alexsndersoto04-source/moon/v1.0.0/
 Opciones del instalador: `--port N` (crea además `motor-ui` con ese puerto),
 `--dest DIR` (dónde instalar; por defecto `$HOME/.motor`), `--no-verify`.
 
-### Opción 2 — Paquete descargable (sin git ni curl pipe)
+### Opción 2 — Paquete descargable (sin git ni pipe a bash)
 
-Descarga en el navegador del teléfono (o con `curl`) el paquete del release:
+Descarga en el navegador del teléfono (o con `curl`) el paquete del release
+[v1.0.0](https://github.com/alexsndersoto04-source/moon/releases/tag/v1.0.0)
+— botón **Source code (tar.gz)** o **(zip)**; el motor vive en `motor/`:
 
 ```bash
 # tar.gz (Termux trae tar incluido)
-curl -LO https://github.com/alexsndersoto04-source/moon/releases/download/v1.0.0/motor-v1.0.0.tar.gz
-tar xzf motor-v1.0.0.tar.gz
-cd motor && bash install-termux.sh
+curl -LO https://github.com/alexsndersoto04-source/moon/archive/refs/tags/v1.0.0.tar.gz
+tar xzf v1.0.0.tar.gz
+cd moon-1.0.0/motor && bash install-termux.sh
 
-# o el .zip desde el navegador: pkg install unzip && unzip motor-v1.0.0.zip
+# o el .zip desde el navegador:
+pkg install -y unzip
+unzip v1.0.0.zip && cd moon-1.0.0/motor && bash install-termux.sh
 ```
 
 ### Opción 3 — Clonar el repositorio
