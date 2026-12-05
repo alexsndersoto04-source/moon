@@ -39,7 +39,6 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -103,7 +102,7 @@ public class MainActivity extends Activity {
         input = new EditText(this); input.setTextSize(19); input.setTextColor(INK); input.setHintTextColor(0xFFADB1C1); input.setHint("Escribe o toca el micrófono..."); input.setBackgroundColor(Color.TRANSPARENT); input.setGravity(Gravity.TOP | Gravity.START); input.setMinLines(3); input.setMaxLines(7); input.setPadding(0, dp(5), 0, dp(5)); original.addView(input, lp(-1, -2));
         LinearLayout bottom = horizontal(); count = text("0 / 500 bytes", 11, MUTED, false); LinearLayout.LayoutParams grow = lp(0, -2); grow.weight = 1; bottom.addView(count, grow);
         TextView translate = pill("Traducir  →", PURPLE, 0xFFF0EEFF); translate.setOnClickListener(v -> requestTranslation(true, false)); bottom.addView(translate, lp(-2, 40)); original.addView(bottom); root.addView(original);
-        input.addTextChangedListener(new TextWatcher() { public void beforeTextChanged(CharSequence s, int start, int c, int a) {} public void onTextChanged(CharSequence s, int start, int before, int c) { count.setText(s.toString().getBytes(StandardCharsets.UTF_8).length + " / 500 bytes"); if (!changingText) schedule(false); } public void afterTextChanged(Editable e) {} });
+        input.addTextChangedListener(new TextWatcher() { public void beforeTextChanged(CharSequence s, int start, int c, int a) {} public void onTextChanged(CharSequence s, int start, int before, int c) { count.setText(TranslationRules.byteCount(s.toString()) + " / 500 bytes"); if (!changingText) schedule(false); } public void afterTextChanged(Editable e) {} });
         addGap(root, 14);
         LinearLayout result = card(0xFFEEECFF); LinearLayout resultHead = horizontal(); TextView rl = text("TRADUCCIÓN", 11, PURPLE, true); LinearLayout.LayoutParams rh = lp(0, -2); rh.weight = 1; resultHead.addView(rl, rh);
         TextView copy = text("Copiar", 12, PURPLE, true); copy.setOnClickListener(v -> copyResult()); resultHead.addView(copy); result.addView(resultHead); addGap(result, 12);
@@ -131,7 +130,7 @@ public class MainActivity extends Activity {
         if (pending != null) handler.removeCallbacks(pending); pending = null;
         final String original = input.getText().toString().trim(); final String from = CODES[source], to = CODES[target]; final int ticket = ++generation;
         if (original.isEmpty()) { status.setText("Escribe algo para traducir."); return; }
-        if (original.getBytes(StandardCharsets.UTF_8).length > 500) { status.setText("El texto supera el límite de 500 bytes."); return; }
+        if (!TranslationRules.fits(original)) { status.setText("El texto supera el límite de 500 bytes."); return; }
         status.setText("●  Traduciendo...");
         if (from.equals(to)) { deliver(ticket, original, original, from, to, save, speakAfter, null); return; }
         executor.execute(() -> {
